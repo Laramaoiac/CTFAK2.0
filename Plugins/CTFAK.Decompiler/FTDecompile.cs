@@ -50,7 +50,9 @@ namespace CTFAK.Tools
             if (CTFAKCore.parameters.Contains("-noimg"))
                 game.Images.Items.Clear();
 
-            mfa.Read(new ByteReader("template.mfa", FileMode.Open));
+            // Next to CTFAK.Cli when it does not run from its own folder (Linux, macOS).
+            var template = File.Exists("template.mfa") ? "template.mfa" : Path.Combine(AppContext.BaseDirectory, "template.mfa");
+            mfa.Read(new ByteReader(template, FileMode.Open));
 
             Settings.gameType = originalGameType;
             Settings.isMFA = false;
@@ -604,8 +606,8 @@ namespace CTFAK.Tools
             var outPath = reader.getGameData().name ?? "Unknown Game";
             Regex rgx = new Regex("[^a-zA-Z0-9 -]");
             outPath = rgx.Replace(outPath, "").Trim(' ');
-            Directory.CreateDirectory($"Dumps\\{outPath}");
-            mfa.Write(new ByteWriter(new FileStream($"Dumps\\{outPath}\\{Path.GetFileNameWithoutExtension(game.editorFilename)}.mfa", FileMode.Create)));
+            Directory.CreateDirectory($"Dumps/{outPath}");
+            mfa.Write(new ByteWriter(new FileStream($"Dumps/{outPath}/{Path.GetFileNameWithoutExtension(game.editorFilename)}.mfa", FileMode.Create)));
             Settings.gameType = originalGameType;
             game.productBuild = orginalBuild;
 

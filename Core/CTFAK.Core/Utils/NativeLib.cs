@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 using System.Runtime.InteropServices;
 
 namespace CTFAK.Utils
@@ -6,6 +7,19 @@ namespace CTFAK.Utils
     public static class NativeLib
     {
         private const string DllPath = "CTFAK-Native.dll";
+
+        // Outside Windows the native library is libCTFAK-Native.so (or .dylib), built
+        // from Core/CTFAK-Native with CMake and copied next to CTFAK.Core.dll.
+        public static void UseLibraryNextToAssembly()
+        {
+            NativeLibrary.SetDllImportResolver(typeof(NativeLib).Assembly, (name, assembly, searchPath) =>
+            {
+                if (name != DllPath)
+                    return IntPtr.Zero;
+                var file = OperatingSystem.IsMacOS() ? "libCTFAK-Native.dylib" : "libCTFAK-Native.so";
+                return NativeLibrary.Load(Path.Combine(Path.GetDirectoryName(assembly.Location)!, file));
+            });
+        }
 
         [DllImport("Kernel32.dll", CallingConvention = CallingConvention.StdCall, CharSet = CharSet.Ansi, SetLastError = false)]
         public static extern IntPtr LoadLibrary([MarshalAs(UnmanagedType.LPStr)] string lpFileName);

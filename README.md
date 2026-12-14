@@ -51,6 +51,26 @@ Finally, download [ctfakrequirements.zip](https://github.com/CTFAK/.github/raw/m
 
 Now, you should be able to run `CTFAK.Cli.exe` without problems!
 
+## Compiling on Linux
+Needs the .NET 8 SDK, CMake, a C/C++ compiler and libgdiplus (`apt install libgdiplus` on Debian and Ubuntu).
+```
+cmake -S Core/CTFAK-Native -B build/native -DCMAKE_BUILD_TYPE=Release
+cmake --build build/native
+dotnet publish Interface/CTFAK.Cli -c Release -o build/ctfak
+cp build/native/libCTFAK-Native.so build/ctfak/
+mkdir -p build/ctfak/Plugins
+dotnet build Plugins/CTFAK.Decompiler -c Release -o build/plugins
+dotnet build Plugins/Dumper -c Release -o build/plugins
+cp build/plugins/CTFAK.Decompiler.dll build/plugins/Dumper.dll build/ctfak/Plugins/
+unzip -j ctfakrequirements.zip '*template.mfa' -d build/ctfak/
+```
+Copy only the plugin DLLs into `Plugins`: a second CTFAK.Core.dll there would be loaded as a different assembly.
+
+Outside Windows, `Dumps` is written to the current directory, the game icon comes from the game data instead of the EXE resources, and `-path`, `-tool` and `-closeonfinish` (see Command Arguments) run it without prompts:
+```
+build/ctfak/CTFAK.Cli -path game.exe -parameters "" -tool "Export as MFA" -closeonfinish
+```
+
 # Usage
 CTFAK 2.0 was very easy to use and required little input from the user.
 

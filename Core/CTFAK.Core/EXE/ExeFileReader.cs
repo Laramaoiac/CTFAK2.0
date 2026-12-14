@@ -22,10 +22,8 @@ namespace CTFAK.FileReaders
         public Dictionary<int, Bitmap> Icons = new Dictionary<int, Bitmap>();
 
 
-        public void LoadGame(string gamePath)
+        private void ReadIcons(string gamePath)
         {
-            CTFAKCore.currentReader = this;
-            Settings.gameType = Settings.GameType.NORMAL;
             var icoExt = new IconExtractor(gamePath);
             var icos = IconUtil.Split(icoExt.GetIcon(0));
             
@@ -62,7 +60,16 @@ namespace CTFAK.FileReaders
             // 32-Bit 256x256
             if (!Icons.ContainsKey(256))
                 Icons.Add(256, Icons.Last().Value.ResizeImage(new Size(256, 256)));
+        }
 
+        public void LoadGame(string gamePath)
+        {
+            CTFAKCore.currentReader = this;
+            Settings.gameType = Settings.GameType.NORMAL;
+            // The icon extractor reads the PE resources through kernel32. Elsewhere
+            // the decompiler falls back to the icon stored in the game data.
+            if (OperatingSystem.IsWindows())
+                ReadIcons(gamePath);
 
             var reader = new ByteReader(gamePath, System.IO.FileMode.Open);
             ReadHeader(reader);

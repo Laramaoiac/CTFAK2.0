@@ -24,11 +24,20 @@ namespace CTFAK
 
 
             };
-            ZLibInit.GlobalInit("x64\\zlibwapi.dll");
+            if (OperatingSystem.IsWindows())
+            {
+                ZLibInit.GlobalInit("x64\\zlibwapi.dll");
 
-            String libraryFile = Path.Combine(Path.GetDirectoryName(typeof(CTFAKCore).Assembly.Location), "x64",
-                "CTFAK-Native.dll");
-            NativeLib.LoadLibrary(libraryFile);
+                String libraryFile = Path.Combine(Path.GetDirectoryName(typeof(CTFAKCore).Assembly.Location), "x64",
+                    "CTFAK-Native.dll");
+                NativeLib.LoadLibrary(libraryFile);
+            }
+            else
+            {
+                // Linux and macOS: the system zlib, and libCTFAK-Native next to CTFAK.Core.dll.
+                ZLibInit.GlobalInit();
+                NativeLib.UseLibraryNextToAssembly();
+            }
         }
     }
 }

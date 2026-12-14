@@ -2,7 +2,7 @@
 
     <PropertyGroup>
         <OutputType>Exe</OutputType>
-        <TargetFramework>net6.0-windows</TargetFramework>
+        <TargetFramework>net8.0</TargetFramework>
         <Nullable>enable</Nullable>
         <ApplicationIcon>CTFAK2.ico</ApplicationIcon>
         <!--<PublishSingleFile>true</PublishSingleFile>
@@ -16,6 +16,11 @@
 
     <ItemGroup>
       <ProjectReference Include="..\..\Core\CTFAK.Core\CTFAK.Core.csproj" />
+    </ItemGroup>
+
+    <!-- System.Drawing.Common 6 runs on Linux and macOS (with libgdiplus) only with this switch. -->
+    <ItemGroup>
+      <RuntimeHostConfigurationOption Include="System.Drawing.EnableUnixSupport" Value="true" />
     </ItemGroup>
 
 </Project>

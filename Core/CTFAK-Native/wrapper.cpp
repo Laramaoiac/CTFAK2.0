@@ -1,4 +1,8 @@
+#ifdef _WIN32
 #include "encryption.h"
+#else
+#include <stdint.h>
+#endif
 #include <string>
 #include <string.h>
 #include <cstring>
@@ -13,6 +17,9 @@
 #endif // DEBUG
 
 extern "C" {
+// Key and checksum helpers: the C# side does not call them, and they need SSE2
+// and the 2-byte wchar_t of Windows, so only the Windows build has them.
+#ifdef _WIN32
 	__m128_temp _xmmword;
 	vector<uint8_t> _magic_key;
 
@@ -233,6 +240,7 @@ extern "C" {
 		}
 		return xor_result;
 	}
+#endif
 	DllExport int32_t decompressOld(uint8_t* source, int source_size, uint8_t* output, uint32_t output_size) {
 		tinf_init();
 		uint32_t actual_size = output_size;

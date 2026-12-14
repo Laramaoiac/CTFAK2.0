@@ -96,7 +96,7 @@ namespace CTFAK.CCN
             Logger.Log("Fusion Build: " + productBuild);
             string gameExeName = Path.GetFileName(CTFAKCore.path);
             if (CTFAKCore.parameters.Contains("-trace_chunks"))
-                Directory.CreateDirectory($"CHUNK_TRACE\\{gameExeName}");
+                Directory.CreateDirectory($"CHUNK_TRACE/{gameExeName}");
             int chunkIndex = 0;
             int frameIndex = 0;
             List<Task> readingTasks = new List<Task>();
@@ -135,8 +135,8 @@ namespace CTFAK.CCN
 
                     Logger.Log(
                         $"Encountered chunk: {chunkName}, chunk flag: {newChunk.Flag}, exe size: {newChunk.Size}, decompressed size: {chunkData.Length}");
-                    File.WriteAllBytes($"CHUNK_TRACE\\{gameExeName}\\{chunkName}-{chunkIndex}.bin",chunkData);
-                    Logger.Log($"Raw chunk data written to CHUNK_TRACE\\{gameExeName}\\{chunkName}-{chunkIndex}.bin");
+                    File.WriteAllBytes($"CHUNK_TRACE/{gameExeName}/{chunkName}-{chunkIndex}.bin",chunkData);
+                    Logger.Log($"Raw chunk data written to CHUNK_TRACE/{gameExeName}/{chunkName}-{chunkIndex}.bin");
                 }
                 string log = $"Reading Chunk {newChunk.Id}";
                 if (ChunkList.ChunkNames.TryGetValue(newChunk.Id, out chunkName))
@@ -411,7 +411,7 @@ namespace CTFAK.CCN
                     default:
                         Logger.Log("No Reader for Chunk " + newChunk.Id);
                         if (CTFAKCore.parameters.Contains("-dumpnewchunks"))
-                            File.WriteAllBytes("UnkChunks\\" + newChunk.Id + ".bin", chunkReader.ReadBytes());
+                            File.WriteAllBytes("UnkChunks/" + newChunk.Id + ".bin", chunkReader.ReadBytes());
                         break;
                 }
             }

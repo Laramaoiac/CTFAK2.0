@@ -17,10 +17,16 @@ public class Program
     public static string builddate = "7/17/23";
     public static bool didToolArg = false;
 
+    // On Windows CTFAK runs from its own folder (Plugins and Dumps sit next to the exe).
+    // Elsewhere plugins come from the install folder and Dumps go to the current directory.
+    static readonly string PluginDir = OperatingSystem.IsWindows()
+        ? "Plugins"
+        : Path.Combine(AppContext.BaseDirectory, "Plugins");
+
     public static void Main(string[] args)
     {
         var processModule = Process.GetCurrentProcess().MainModule;
-        if (processModule != null)
+        if (processModule != null && OperatingSystem.IsWindows())
         {
             var pathToExe = processModule.FileName;
             var pathToContentRoot = Path.GetDirectoryName(pathToExe);
@@ -28,7 +34,7 @@ public class Program
         }
         CTFAK.CTFAKCore.Init();
         ASCIIArt.SetStatus("Idle");
-        Directory.CreateDirectory("Plugins");
+        Directory.CreateDirectory(PluginDir);
         Directory.CreateDirectory("Dumps");
         ASCIIArt.DrawArt2();
         ASCIIArt.DrawArt();
@@ -36,7 +42,7 @@ public class Program
         Console.WriteLine("by 1987kostya and Yunivers");
         Console.ResetColor();
         Thread.Sleep(700);
-        Console.Clear();
+        if (!Console.IsOutputRedirected) Console.Clear();
 
         ASCIIArt.DrawArt();
         Console.ForegroundColor = ConsoleColor.Cyan;
@@ -53,7 +59,9 @@ public class Program
             if (!args.Contains("-path"))
             {
                 Console.Write("Game path: ");
-                path = Console.ReadLine().Trim('"');
+                var line = Console.ReadLine();
+                if (line == null) Environment.Exit(1);
+                path = line.Trim('"');
             }
             else
             {
@@ -73,6 +81,8 @@ public class Program
         if (!File.Exists(path))
         {
             Console.WriteLine("ERROR: File not found");
+            // A path given on the command line would be asked again forever.
+            if (args.Length > 0) Environment.Exit(1);
             goto ASK_FOR_PATH;
         }
         if (args.Length != 1)
@@ -120,7 +130,7 @@ public class Program
                 foreach (var rawType in types)
                     if (rawType.GetInterface(typeof(IFileReader).FullName) != null)
                         availableReaders.Add((IFileReader)Activator.CreateInstance(rawType));
-                foreach (var item in Directory.GetFiles("Plugins", "*.dll"))
+                foreach (var item in Directory.GetFiles(PluginDir, "*.dll"))
                 {
                     var newAsm = Assembly.LoadFrom(Path.GetFullPath(item));
                     foreach (var pluginType in newAsm.GetTypes())
@@ -191,7 +201,7 @@ public class Program
             if (rawType.GetInterface(typeof(IFusionTool).FullName) != null)
             availableTools.Add((IFusionTool)Activator.CreateInstance(rawType));
         }
-        foreach (var item in Directory.GetFiles("Plugins","*.dll"))
+        foreach (var item in Directory.GetFiles(PluginDir, "*.dll"))
         {
             var newAsm = Assembly.LoadFrom(Path.GetFullPath(item));
             foreach (var pluginType in newAsm.GetTypes())
@@ -235,10 +245,10 @@ public class Program
             catch (Exception ex)
             {
                 Logger.Log(ex);
-                Console.ReadKey();
+                if (!Console.IsInputRedirected) Console.ReadKey();
             }
             executeStopwatch.Stop();
-            Console.Clear();
+            if (!Console.IsOutputRedirected) Console.Clear();
             ASCIIArt.DrawArt();
             Console.WriteLine($"Execution of {selectedTool.Name} finished in {executeStopwatch.Elapsed.TotalSeconds} seconds");
         }
@@ -270,10 +280,10 @@ public class Program
                     catch (Exception ex)
                     {
                         Logger.Log(ex);
-                        Console.ReadKey();
+                        if (!Console.IsInputRedirected) Console.ReadKey();
                     }
                     executeStopwatch.Stop();
-                    Console.Clear();
+                    if (!Console.IsOutputRedirected) Console.Clear();
                     ASCIIArt.DrawArt();
                     Console.WriteLine($"Execution of {selectedTool.Name} finished in {executeStopwatch.Elapsed.TotalSeconds} seconds");
                 }

@@ -1,8 +1,15 @@
-#include <Windows.h>
 #include <stdio.h>
 #include <math.h>
 #include <cstdint>
+#ifdef _WIN32
+#include <Windows.h>
 #define DllExport  __declspec(dllexport) 
+#else
+#define DllExport __attribute__ ((visibility ("default")))
+// The Windows SDK types used below.
+typedef uint16_t UINT16;
+typedef unsigned char byte;
+#endif
 int GetPadding(int width, int pointSize, int bytes = 2)
 {
     int pad = bytes - ((width * pointSize) % bytes);
